@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def repo = System.getenv('GITHUB_REPOSITORY') ?: 'tomo368-cloud/GYMagotchi'
+
+android {
+    namespace 'sk.tomas.gymagotchi'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'sk.tomas.gymagotchi'
+        minSdk 26
+        targetSdk 34
+        versionCode build
+        versionName "1.${build}"
+        resValue 'string', 'repo', repo
+    }
+    signingConfigs {
+        release {
+            // kľúč vytvorí workflow zo secretu SIGNING_KEY, do repozitára nepatrí
+            storeFile rootProject.file('release.p12')
+            storeType 'pkcs12'
+            storePassword 'gymagotchi'
+            keyAlias 'gym'
+            keyPassword 'gymagotchi'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
